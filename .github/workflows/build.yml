@@ -1,0 +1,22 @@
+name: Build Guns mod
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          mkdir -p out dex
+          javac --release 8 -encoding UTF-8 -d out GunsMod.java
+          D8=$(ls -d $ANDROID_HOME/build-tools/*/d8 | sort -V | tail -1)
+          $D8 --min-api 21 --output dex out/guns/*.class
+          cp dex/classes.dex guns.dex
+          cp base.zip Guns_v5_lmmod.zip
+          zip Guns_v5_lmmod.zip guns.dex
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Guns_v5
+          path: Guns_v5_lmmod.zip
